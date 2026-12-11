@@ -98,7 +98,7 @@ function parseShopsFromListPage(html: string): ShopBase[] {
   rows.each((i, el) => {
     const $row = $(el);
     const $slnName = $row.find(".slnName");
-    let name = $slnName.find("a").first().text().trim();
+    const name = $slnName.find("a").first().text().trim();
 
     const $slnImgList = $row.find(".slnImgList");
     const $firstChild = $slnImgList.children().first();
@@ -387,7 +387,7 @@ export async function GET(req: Request) {
   const maxPagesParam = Number(searchParams.get("maxPages") ?? "5");
 
   if (!keyword) {
-    return new Response("keyword is required", { status: 400 });
+    return Response.json({ error: "keyword is required" }, { status: 400 });
   }
 
   // 小規模（2ページ以下）はそのまま処理

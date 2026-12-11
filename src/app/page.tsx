@@ -3,6 +3,20 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import Link from 'next/link';
 
+// API error body: JSON {error} or plain text (both are handled)
+async function readErrorMessage(res: Response): Promise<string> {
+    const text = await res.text();
+    try {
+        const parsed: unknown = JSON.parse(text);
+        if (parsed && typeof parsed === 'object' && 'error' in parsed && typeof parsed.error === 'string') {
+            return parsed.error;
+        }
+    } catch {
+        // not JSON: use the raw text
+    }
+    return text;
+}
+
 interface SearchResult {
     keyword: string;
     totalPages: number;
@@ -160,7 +174,6 @@ export default function Home() {
     // 店舗名をころころ切り替えるアニメーション
     useEffect(() => {
         if (progress.phase !== 'processing' || !progress.currentShopNames || progress.currentShopNames.length === 0) {
-            setDisplayShopIndex(0);
             return;
         }
 
@@ -168,7 +181,10 @@ export default function Home() {
             setDisplayShopIndex(prev => (prev + 1) % progress.currentShopNames!.length);
         }, 400); // 0.4秒ごとに切り替え
 
-        return () => clearInterval(interval);
+        return () => {
+            clearInterval(interval);
+            setDisplayShopIndex(0);
+        };
     }, [progress.phase, progress.currentShopNames]);
 
     // ステップ1: キーワード検索
@@ -187,7 +203,7 @@ export default function Home() {
             const res = await fetch(`/api/search?keyword=${encodeURIComponent(keyword)}`);
 
             if (!res.ok) {
-                const errorText = await res.text();
+                const errorText = await readErrorMessage(res);
                 alert("エラー：" + errorText);
                 return;
             }
@@ -236,7 +252,7 @@ export default function Home() {
             });
 
             if (!collectRes.ok) {
-                throw new Error(await collectRes.text());
+                throw new Error(await readErrorMessage(collectRes));
             }
 
             const collectData = await collectRes.json();
@@ -286,7 +302,7 @@ export default function Home() {
                 });
 
                 if (!processRes.ok) {
-                    throw new Error(await processRes.text());
+                    throw new Error(await readErrorMessage(processRes));
                 }
 
                 const processData = await processRes.json();
@@ -545,7 +561,7 @@ export default function Home() {
                                 {/* 現在処理中の店舗名（ころころ切り替わる） */}
                                 {progress.phase === 'processing' && progress.currentShopNames && progress.currentShopNames.length > 0 && (
                                     <div className="text-xs text-yellow-700 truncate bg-yellow-100 rounded px-2 py-1">
-                                        ⏳ 取得中: {progress.currentShopNames[displayShopIndex]} ({displayShopIndex + 1}/{progress.currentShopNames.length})
+                                        ⏳ 取得中: {progress.currentShopNames[displayShopIndex % progress.currentShopNames.length]} ({(displayShopIndex % progress.currentShopNames.length) + 1}/{progress.currentShopNames.length})
                                     </div>
                                 )}
 

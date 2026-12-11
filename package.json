@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "cheerio": "^1.1.2",
-    "next": "16.0.10",
+    "next": "16.5.1",
     "react": "19.2.0",
     "react-dom": "19.2.0"
   },
@@ -20,11 +20,17 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.0.7",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   },
   "engines": {
     "node": "26.x"
+  },
+  "allowScripts": {
+    "unrs-resolver": false
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

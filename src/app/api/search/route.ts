@@ -76,7 +76,7 @@ function parseShopsFromListPage(html: string): ShopPreview[] {
 
         // 店名を取得（aタグのテキストのみ、spanのUPなどは除外）
         const $slnName = $row.find(".slnName");
-        let name = $slnName.find("a").first().text().trim();
+        const name = $slnName.find("a").first().text().trim();
 
         // URLを取得
         const $slnImgList = $row.find(".slnImgList");
